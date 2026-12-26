@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Enums\Sort;
 use App\Models\Sorting;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Session;
@@ -56,7 +57,13 @@ class SearchRequest extends FormRequest
 
     private function unserializeData(?string $data): ?array
     {
-        return $data ? json_decode(decrypt(urldecode($data), false), true) : null;
+        try {
+            $data = $data ? json_decode(decrypt(urldecode($data), false), true) : null;
+        } catch (DecryptException) {
+            return null; // damaged link or a link made with a previous key
+        }
+
+        return is_array($data) ? $data : null;
     }
 
     private function recursive_array_filter($array)
