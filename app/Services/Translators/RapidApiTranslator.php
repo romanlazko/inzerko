@@ -15,6 +15,8 @@ abstract class RapidApiTranslator implements RapidApiTranslatorContract
 
     protected $url = null;
 
+    protected string $method = 'post';
+
     public function __construct(string $authKey)
     {
         $this->client = $this->getClient($authKey);
@@ -24,7 +26,7 @@ abstract class RapidApiTranslator implements RapidApiTranslatorContract
     {
         $this->validate();
 
-        $response = $this->client->post($this->url, $this->options);
+        $response = $this->client->{$this->method}($this->url, $this->options);
 
         $this->validateResponse($response);
 
