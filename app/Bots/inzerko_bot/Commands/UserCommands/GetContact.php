@@ -4,7 +4,6 @@ namespace App\Bots\inzerko_bot\Commands\UserCommands;
 
 use App\Bots\inzerko_bot\Facades\Inzerko;
 use Romanlazko\Telegram\App\BotApi;
-use App\Bots\pozor_baraholka_bot\Models\BaraholkaAnnouncement;
 use App\Models\TelegramChat;
 use Romanlazko\Telegram\App\Commands\Command;
 use Romanlazko\Telegram\App\Commands\UserCommands\AdvertisementCommand;
