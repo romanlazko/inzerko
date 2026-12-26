@@ -10,6 +10,8 @@ use App\Models\TelegramBot;
 use Filament\Forms\Components\Section;
 use Filament\Forms\Components\TextInput;
 
+use Filament\Notifications\Notification;
+use Filament\Tables\Actions\Action;
 use Filament\Tables\Actions\CreateAction;
 use Filament\Tables\Actions\DeleteAction;
 use Filament\Tables\Actions\ViewAction;
@@ -66,13 +68,12 @@ class Bots extends AdminTableLayout implements HasForms, HasTable
                     ->action(function (array $data) {
                         $bot = new Bot($data['token']);
 
-                        $response = $bot::setWebHook([
-                            'url' => env('APP_URL').'/api/telegram/'.$bot->getBotId(),
-                        ]);
+                        $response = $bot::setWebHook(TelegramBot::webhookData($bot->getBotId()));
 
                         if ($response->getOk()) {
                             $telegram_bot = TelegramBot::updateOrCreate([
                                 'id'            => $bot->getBotChat()->getId(),
+                            ], [
                                 'first_name'    => $bot->getBotChat()->getFirstName(),
                                 'last_name'     => $bot->getBotChat()->getLastName(),
                                 'username'      => $bot->getBotChat()->getUsername(),
@@ -114,6 +115,18 @@ class Bots extends AdminTableLayout implements HasForms, HasTable
                     ])
                     ->visible($this->roleOrPermission(['view', 'manage'], 'telegram'))
                     ->slideOver(),
+                Action::make('webhook')
+                    ->icon('heroicon-o-arrow-path')
+                    ->hiddenLabel()
+                    ->tooltip('Set webhook')
+                    ->button()
+                    ->requiresConfirmation()
+                    ->action(function (TelegramBot $record) {
+                        (new Bot($record->token))::setWebHook(TelegramBot::webhookData($record->id));
+
+                        Notification::make()->title('Webhook is set')->success()->send();
+                    })
+                    ->visible($this->roleOrPermission(['manage'], 'telegram')),
                 DeleteAction::make()
                     ->visible($this->roleOrPermission(['delete', 'manage'], 'telegram'))
                     ->hiddenLabel()

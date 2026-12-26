@@ -57,6 +57,8 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    'cron_token' => env('CRON_TOKEN'),
+
     'asset_url' => env('ASSET_URL', null),
 
     /*
