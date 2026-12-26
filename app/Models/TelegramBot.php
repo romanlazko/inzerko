@@ -31,6 +31,19 @@ class TelegramBot extends Model implements HasMedia
         return $this->hasMany(TelegramChat::class);
     }
     
+    public static function webhookSecret(int|string $id): string
+    {
+        return hash_hmac('sha256', "telegram-webhook-{$id}", config('app.key'));
+    }
+
+    public static function webhookData(int|string $id): array
+    {
+        return [
+            'url' => config('app.url')."/api/telegram/{$id}",
+            'secret_token' => self::webhookSecret($id),
+        ];
+    }
+
     //SCOPES
 
     public function scopeIsActive($query)

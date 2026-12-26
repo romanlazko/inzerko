@@ -7,8 +7,9 @@ use App\Http\Controllers\Profile\AnnouncementController as ProfileAnnouncementCo
 use App\Http\Controllers\Profile\NotificationController;
 use App\Http\Controllers\Profile\ProfileController;
 use App\Http\Controllers\Profile\SecurityController;
-use Illuminate\Support\Facades\Route;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
@@ -55,7 +56,12 @@ Route::name('profile.')
             });
 });
 
-Route::get('run-schedule', function () {
+// Cron opens this address every minute with the token from CRON_TOKEN.
+Route::get('run-schedule', function (Request $request) {
+    $token = $request->query('token');
+
+    abort_unless(is_string($token) && $token !== '' && hash_equals((string) config('app.cron_token'), $token), 403);
+
     Artisan::call('schedule:run');
     return true;
 });

@@ -16,17 +16,17 @@
     "src": "node_modules/intl-tel-input/build/img/globe@2x.webp"
   },
   "resources/css/app.css": {
-    "file": "assets/app-D9usaH5n.css",
+    "file": "assets/app-CqyRIUil.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-CB53tvAr.js",
+    "file": "assets/app-CCr-YFzC.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
     "css": [
-      "assets/app-CT2-BHUa.css"
+      "assets/app-DTS27tO_.css"
     ],
     "assets": [
       "assets/flags-Cx4r8tdH.webp",
