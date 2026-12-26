@@ -2,31 +2,34 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Livewire\Components\Profile\UpdatePasswordForm;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class PasswordUpdateTest extends TestCase
 {
     use RefreshDatabase;
 
+    private function submit(User $user, string $currentPassword)
+    {
+        return Livewire::actingAs($user)
+            ->test(UpdatePasswordForm::class)
+            ->fillForm([
+                'Current password' => $currentPassword,
+                'password' => 'new-password',
+                'passwordConfirmation' => 'new-password',
+            ])
+            ->callFormComponentAction(str(__('profile.update_passport_form.title'))->slug()->toString(), 'save');
+    }
+
     public function test_password_can_be_updated(): void
     {
         $user = User::factory()->create();
 
-        $response = $this
-            ->actingAs($user)
-            ->from('/profile')
-            ->put('/password', [
-                'current_password' => 'password',
-                'password' => 'new-password',
-                'password_confirmation' => 'new-password',
-            ]);
-
-        $response
-            ->assertSessionHasNoErrors()
-            ->assertRedirect('/profile');
+        $this->submit($user, 'password');
 
         $this->assertTrue(Hash::check('new-password', $user->refresh()->password));
     }
@@ -35,17 +38,8 @@ class PasswordUpdateTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $response = $this
-            ->actingAs($user)
-            ->from('/profile')
-            ->put('/password', [
-                'current_password' => 'wrong-password',
-                'password' => 'new-password',
-                'password_confirmation' => 'new-password',
-            ]);
+        $this->submit($user, 'wrong-password')->assertHasErrors(['data.Current password']);
 
-        $response
-            ->assertSessionHasErrorsIn('updatePassword', 'current_password')
-            ->assertRedirect('/profile');
+        $this->assertTrue(Hash::check('password', $user->refresh()->password));
     }
 }

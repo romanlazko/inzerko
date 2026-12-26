@@ -14,7 +14,7 @@ class UserFactory extends Factory
     /**
      * The current password being used by the factory.
      */
-    protected static ?string $password = '12345678';
+    protected static ?string $password = 'password';
 
     /**
      * Define the model's default state.
@@ -28,6 +28,7 @@ class UserFactory extends Factory
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => Hash::make(static::$password),
+            'languages' => ['en'],
         ];
     }
 

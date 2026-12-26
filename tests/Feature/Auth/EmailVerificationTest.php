@@ -14,7 +14,7 @@ class EmailVerificationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_email_verification_screen_can_be_rendered(): void
+    public function test_unverified_user_is_sent_to_profile_to_verify_email(): void
     {
         $user = User::factory()->create([
             'email_verified_at' => null,
@@ -22,7 +22,7 @@ class EmailVerificationTest extends TestCase
 
         $response = $this->actingAs($user)->get('/verify-email');
 
-        $response->assertStatus(200);
+        $response->assertRedirect('/profile');
     }
 
     public function test_email_can_be_verified(): void
