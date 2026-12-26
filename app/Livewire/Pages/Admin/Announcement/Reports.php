@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Pages\Admin\Announcement;
 
+use Livewire\Attributes\Locked;
 use App\Livewire\Layouts\AdminTableLayout;
 use App\Models\Announcement;
 use App\Models\Report;
@@ -19,7 +20,8 @@ class Reports extends AdminTableLayout implements HasForms, HasTable
     use InteractsWithTable;
     use InteractsWithForms;
     
-    public $announcement;
+    #[Locked]
+    public ?Announcement $announcement = null;
 
     public function mount($announcement_id = null)
     {

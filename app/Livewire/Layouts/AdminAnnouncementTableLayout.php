@@ -156,7 +156,7 @@ abstract class AdminAnnouncementTableLayout extends AdminTableLayout
         ])
         ->dropdown(false)
         ->visible(fn (Announcement $announcement) => 
-            $announcement->status?->isApproved() OR $announcement->status?->isAwaitTranslation() OR $announcement->status?->isTranslationFailed() AND $this->roleOrPermission(['moderate', 'manage'], 'announcement')
+            ($announcement->status?->isApproved() OR $announcement->status?->isAwaitTranslation() OR $announcement->status?->isTranslationFailed()) AND $this->roleOrPermission(['moderate', 'manage'], 'announcement')
         );
     }
 

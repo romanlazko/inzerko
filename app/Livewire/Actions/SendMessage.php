@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Actions;
 
+use Livewire\Attributes\Locked;
 use App\Models\Announcement;
 use App\Models\Report;
 use App\Models\User;
@@ -21,9 +22,11 @@ class SendMessage extends Component implements HasForms, HasActions
     use InteractsWithActions;
     use InteractsWithForms;
 
-    public $announcement_id;
+    #[Locked]
+    public ?int $announcement_id = null;
 
-    public $user_id;
+    #[Locked]
+    public ?int $user_id = null;
 
     public function render()
     {

@@ -76,7 +76,8 @@ class Attributes extends AdminTableLayout implements HasForms, HasTable
                 TextColumn::make('label')
                     ->description(fn (Attribute $attribute): string =>  $attribute?->name . ($attribute?->suffix ? " ({$attribute?->suffix})" : '')),
 
-                ToggleColumn::make('is_active'),
+                ToggleColumn::make('is_active')
+                    ->disabled(! $this->roleOrPermission(['update', 'manage'], 'attribute')),
 
                 TextColumn::make('Layout')
                     ->state(fn (Attribute $attribute) => 

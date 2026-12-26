@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Components\Announcement;
 
+use Livewire\Attributes\Locked;
 use App\AttributeType\AttributeFactory;
 use App\Models\Attribute\Attribute;
 use Filament\Forms\Components\Actions;
@@ -19,11 +20,12 @@ class Filters extends Component implements HasForms
 {
     use InteractsWithForms;
 
-    public $filters = [];
+    public ?array $filters = [];
 
-    public $category;
+    #[Locked]
+    public ?Category $category = null;
 
-    public $count = 0;
+    public int $count = 0;
 
     public function mount(null|array $filters = null , $category = null)
     {
@@ -61,7 +63,7 @@ class Filters extends Component implements HasForms
         return $this->redirectRoute('announcement.search', ['category' => $this->category?->slug, 'filters' => $this->filters]);
     }
 
-    public function getFormSchema(): array
+    protected function getFormSchema(): array
     {
         return AttributesByCategoryService::forFilter($this->category)
             ?->sortBy('filterSection.order_number')
@@ -91,7 +93,7 @@ class Filters extends Component implements HasForms
             ?->toArray();
     }
 
-    public function getFields($section)
+    protected function getFields($section)
     {
         return $section->sortBy('filter_layout.order_number')->map(function (Attribute $attribute) {
             return AttributeFactory::getFilterComponent($attribute);

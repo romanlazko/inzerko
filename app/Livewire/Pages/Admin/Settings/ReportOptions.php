@@ -83,7 +83,8 @@ class ReportOptions extends AdminTableLayout implements HasForms, HasTable
                     ->label('#Order'),
                 TextColumn::make('name')
                     ->description(fn (ReportOption $report): string =>  $report?->slug),
-                ToggleColumn::make('is_active'),
+                ToggleColumn::make('is_active')
+                    ->disabled(! $this->roleOrPermission(['update', 'manage'], 'report')),
                 TextColumn::make('created_at')
                     ->dateTime(),
             ])

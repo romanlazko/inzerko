@@ -2,8 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Livewire\Components\Profile\DeleteProfileAction;
+use App\Livewire\Components\Profile\UpdateProfileInformationForm;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class ProfileTest extends TestCase
@@ -12,29 +15,19 @@ class ProfileTest extends TestCase
 
     public function test_profile_page_is_displayed(): void
     {
-        $user = User::factory()->create();
-
-        $response = $this
-            ->actingAs($user)
-            ->get('/profile');
-
-        $response->assertOk();
+        $this->actingAs(User::factory()->create())
+            ->get('/profile')
+            ->assertOk();
     }
 
     public function test_profile_information_can_be_updated(): void
     {
         $user = User::factory()->create();
 
-        $response = $this
-            ->actingAs($user)
-            ->patch('/profile', [
-                'name' => 'Test User',
-                'email' => 'test@example.com',
-            ]);
-
-        $response
-            ->assertSessionHasNoErrors()
-            ->assertRedirect('/profile');
+        Livewire::actingAs($user)
+            ->test(UpdateProfileInformationForm::class)
+            ->callAction('editProfile', ['name' => 'Test User', 'email' => 'test@example.com'])
+            ->assertHasNoActionErrors();
 
         $user->refresh();
 
@@ -47,16 +40,10 @@ class ProfileTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $response = $this
-            ->actingAs($user)
-            ->patch('/profile', [
-                'name' => 'Test User',
-                'email' => $user->email,
-            ]);
-
-        $response
-            ->assertSessionHasNoErrors()
-            ->assertRedirect('/profile');
+        Livewire::actingAs($user)
+            ->test(UpdateProfileInformationForm::class)
+            ->callAction('editProfile', ['name' => 'Test User', 'email' => $user->email])
+            ->assertHasNoActionErrors();
 
         $this->assertNotNull($user->refresh()->email_verified_at);
     }
@@ -65,35 +52,24 @@ class ProfileTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $response = $this
-            ->actingAs($user)
-            ->delete('/profile', [
-                'password' => 'password',
-            ]);
-
-        $response
-            ->assertSessionHasNoErrors()
-            ->assertRedirect('/');
+        Livewire::actingAs($user)
+            ->test(DeleteProfileAction::class)
+            ->callAction('deleteProfile', ['password' => 'password'])
+            ->assertHasNoActionErrors();
 
         $this->assertGuest();
-        $this->assertNull($user->fresh());
+        $this->assertSoftDeleted($user);
     }
 
     public function test_correct_password_must_be_provided_to_delete_account(): void
     {
         $user = User::factory()->create();
 
-        $response = $this
-            ->actingAs($user)
-            ->from('/profile')
-            ->delete('/profile', [
-                'password' => 'wrong-password',
-            ]);
+        Livewire::actingAs($user)
+            ->test(DeleteProfileAction::class)
+            ->callAction('deleteProfile', ['password' => 'wrong-password'])
+            ->assertHasActionErrors(['password']);
 
-        $response
-            ->assertSessionHasErrorsIn('userDeletion', 'password')
-            ->assertRedirect('/profile');
-
-        $this->assertNotNull($user->fresh());
+        $this->assertNotSoftDeleted($user);
     }
 }

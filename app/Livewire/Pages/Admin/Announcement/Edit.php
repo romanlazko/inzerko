@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Pages\Admin\Announcement;
 
+use Illuminate\Database\Eloquent\Collection;
+use Livewire\Attributes\Locked;
 use App\AttributeType\AttributeFactory;
 use App\Livewire\Components\Forms\Fields\Wizard;
 use App\Livewire\Layouts\AdminEditFormLayout;
@@ -28,8 +30,10 @@ class Edit extends AdminEditFormLayout
     public ?array $data = [
     ];
 
-    public $categories;
+    #[Locked]
+    public Collection $categories;
 
+    #[Locked]
     public Announcement $announcement;
 
     public function mount(Announcement $announcement): void
@@ -105,6 +109,8 @@ class Edit extends AdminEditFormLayout
 
     public function update(): void
     {
+        abort_unless($this->roleOrPermission(['update', 'manage'], 'announcement'), 403);
+
         $this->validate();
 
         $announcement = AnnouncementService::update($this->announcement, (object) $this->form->getState());
@@ -114,12 +120,12 @@ class Edit extends AdminEditFormLayout
         $this->afterUpdating();
     }
 
-    public function afterUpdating()
+    protected function afterUpdating()
     {
         $this->redirectRoute('admin.announcement.announcements');
     }
 
-    public function getSections($category_id): array
+    protected function getSections($category_id): array
     {
         return AttributesByCategoryService::forUpdate($this->categories->find($category_id))
             ?->sortBy('createSection.order_number')
@@ -146,7 +152,7 @@ class Edit extends AdminEditFormLayout
             ?->toArray();
     }
 
-    public function getFields($section)
+    protected function getFields($section)
     {
         return $section
             ->sortBy('create_layout->order_number')

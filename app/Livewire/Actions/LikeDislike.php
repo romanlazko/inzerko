@@ -2,12 +2,15 @@
 
 namespace App\Livewire\Actions;
 
+use Livewire\Attributes\Locked;
 use App\Models\Vote;
 use Livewire\Component;
 
 class LikeDislike extends Component
 {
-    public $announcement_id;    
+    #[Locked]
+    public int $announcement_id;
+    #[Locked]
     public ?Vote $userVote = null;
 
     public function mount()

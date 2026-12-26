@@ -51,12 +51,12 @@ class SearchRequest extends FormRequest
             Session::put($key, $value);
         }
 
-        return urlencode(encrypt(serialize($this->validated())));
+        return urlencode(encrypt(json_encode($this->validated()), false));
     }
 
     private function unserializeData(?string $data): ?array
     {
-        return $data ? unserialize(decrypt(urldecode($data))) : null;
+        return $data ? json_decode(decrypt(urldecode($data), false), true) : null;
     }
 
     private function recursive_array_filter($array)
