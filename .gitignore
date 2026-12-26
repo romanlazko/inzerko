@@ -18,3 +18,5 @@ yarn-error.log
 /.idea
 /.vscode
 /storage/media-library
+/node_modules
+.DS_Store
