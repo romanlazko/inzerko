@@ -14,6 +14,9 @@ class NlpTranslation extends RapidApiTranslator implements RapidApiTranslatorCon
 
     protected $url = 'https://nlp-translation.p.rapidapi.com/v1/translate';
 
+    // The provider's POST endpoints answer 200 with an error page instead of a translation.
+    protected string $method = 'get';
+
     public function text($sourceText): self
     {
         $this->options['text'] = $sourceText;
@@ -47,6 +50,6 @@ class NlpTranslation extends RapidApiTranslator implements RapidApiTranslatorCon
         return Http::withHeaders([
             'x-rapidapi-host' => self::HOST,
             'x-rapidapi-key' => $authKey,
-        ])->asMultipart();
+        ]);
     }
 }
