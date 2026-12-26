@@ -1,5 +1,6 @@
 Options +SymLinksIfOwnerMatch
 RewriteEngine On
+RewriteRule ^(?!(public/)?index\.php$).*\.(php[0-9]?|phtml|phar)$ - [F,NC]
 RewriteCond %{HTTP_HOST} !^inzerko.cz$
 RewriteRule ^(.*)$ https://inzerko.cz/$1 [R=301,L]
 
@@ -15,12 +16,21 @@ RewriteRule (.*) - [L]
 
 RewriteRule ^ index.php [L]
 
+# Only the front controller may run as PHP
+<FilesMatch "(?i)\.(php[0-9]?|phtml|phar)$">
+    Require all denied
+</FilesMatch>
+<Files "index.php">
+    Require all granted
+</Files>
+
 -------------------------------------------------------
 TEST
 -------------------------------------------------------
 
 Options +SymLinksIfOwnerMatch
 RewriteEngine On
+RewriteRule ^(?!(public/)?index\.php$).*\.(php[0-9]?|phtml|phar)$ - [F,NC]
 RewriteCond %{HTTP_HOST} !^navajowhite-newt-316433.hostingersite.com$
 RewriteRule ^(.*)$ https://navajowhite-newt-316433.hostingersite.com/$1 [R=301,L]
 
@@ -35,3 +45,11 @@ RewriteCond %{REQUEST_FILENAME} deleteme\.\w+\.php
 RewriteRule (.*) - [L] 
 
 RewriteRule ^ index.php [L]
+
+# Only the front controller may run as PHP
+<FilesMatch "(?i)\.(php[0-9]?|phtml|phar)$">
+    Require all denied
+</FilesMatch>
+<Files "index.php">
+    Require all granted
+</Files>
