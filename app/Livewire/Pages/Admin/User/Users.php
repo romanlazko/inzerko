@@ -69,6 +69,7 @@ class Users extends AdminTableLayout implements HasForms, HasTable
                 TextColumn::make('locale')
                     ->badge(),
                 ToggleColumn::make('verified')
+                    ->disabled(! $this->roleOrPermission(['update', 'manage'], 'user'))
                     ->state(fn (User $user) => $user->hasVerifiedEmail())
                     ->updateStateUsing(function (User $user, $state) {
                         $state 

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Pages\Admin\Settings;
 
+use Livewire\Attributes\Locked;
 use App\Enums\CardLayout;
 use App\Jobs\CreateSeedersJob;
 use App\Livewire\Actions\CreateSeederAction;
@@ -36,18 +37,18 @@ class Categories extends AdminTableLayout implements HasForms, HasTable
     use InteractsWithTable;
     use InteractsWithForms;
     
-    public $category;
+    #[Locked]
+    public ?Category $category = null;
 
-    public $category_attributes;
+    #[Locked]
+    public array $category_attributes = [];
 
-    public function mount($category = null)
+    public function mount(?Category $category = null)
     {
-        if ($category) {
-            $this->category = Category::find($category);
-        }
+        $this->category = $category?->exists ? $category : null;
 
         $this->category_attributes = Attribute::with('createSection')
-            ->when($category, function ($query) {
+            ->when($this->category, function ($query) {
                 return $query->whereNotIn('id', $this->category->parentsAndSelf->pluck('attributes')->flatten()->pluck('id')->toArray());
             })
             ->get()
@@ -68,9 +69,10 @@ class Categories extends AdminTableLayout implements HasForms, HasTable
                 TextColumn::make('name')
                     ->description(fn (Category $category): string => $category->slug)
                     ->url(fn (Category $category): string => route('admin.setting.categories', $category)),
-                ToggleColumn::make('is_active'),
+                ToggleColumn::make('is_active')
+                    ->disabled(! $this->roleOrPermission(['update', 'manage'], 'category')),
                 ToggleColumn::make('has_attachments')
-                    ->disabled(fn (Category $category): bool => $category->children->isNotEmpty()),
+                    ->disabled(fn (Category $category): bool => $category->children->isNotEmpty() || ! $this->roleOrPermission(['update', 'manage'], 'category')),
                 TextColumn::make('children')
                     ->state(function (Category $record) {
                         return $record->children?->pluck('name');

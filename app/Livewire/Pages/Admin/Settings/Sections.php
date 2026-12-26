@@ -96,7 +96,8 @@ class Sections extends AdminTableLayout implements HasForms, HasTable
                         'create' => 'Create',
                         'show' => 'Show',
                     ]),
-                ToggleColumn::make('is_active'),
+                ToggleColumn::make('is_active')
+                    ->disabled(! $this->roleOrPermission(['update', 'manage'], 'section')),
                 TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable(),

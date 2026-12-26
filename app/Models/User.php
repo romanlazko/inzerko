@@ -200,7 +200,7 @@ class User extends Authenticatable implements HasMedia, MustVerifyEmail, Bannabl
 
     public function getLanguagesAttribute(): array
     {
-        $languages = json_decode($this->attributes['languages'], true);
+        $languages = json_decode($this->attributes['languages'] ?? '', true);
 
         if (is_array($languages) && ! empty($languages)) {
             return $languages;

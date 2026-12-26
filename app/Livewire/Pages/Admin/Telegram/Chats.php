@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Pages\Admin\Telegram;
 
+use Livewire\Attributes\Locked;
 use App\Livewire\Layouts\AdminTableLayout;
 use App\Models\TelegramBot;
 use App\Models\TelegramChat;
@@ -19,6 +20,7 @@ class Chats extends AdminTableLayout implements HasForms, HasTable
     use InteractsWithTable;
     use InteractsWithForms;
     
+    #[Locked]
     public TelegramBot $telegram_bot;
 
     public function mount(TelegramBot $telegram_bot)

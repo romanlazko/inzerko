@@ -6,7 +6,7 @@ use App\Bots\inzerko_bot\Facades\Inzerko;
 
 class TelegramCreate extends Create
 {
-    public function afterCreating(): void
+    protected function afterCreating(): void
     {
         $this->dispatch('announcement-created');
         

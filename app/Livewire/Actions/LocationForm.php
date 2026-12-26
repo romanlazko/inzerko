@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Actions;
 
+use App\Models\Category;
+use Livewire\Attributes\Locked;
 use App\Livewire\Components\Forms\Fields\OpsMap;
 use App\Models\Geo;
 use Livewire\Component;
@@ -20,18 +22,19 @@ class LocationForm extends Component implements HasForms, HasActions
     use InteractsWithActions;
     use InteractsWithForms;
 
-    public $locationData;
+    #[Locked]
+    public array $locationData = [];
 
-    public $category;
+    #[Locked]
+    public ?Category $category = null;
 
-    public $countries;
 
     private $defaultCoordinates = [
         'lat' => 50.073658,
         'lng' => 14.418540
     ];
 
-    public $moving = false;
+    public bool $moving = false;
     
 
     public function mount($location, $category = null)

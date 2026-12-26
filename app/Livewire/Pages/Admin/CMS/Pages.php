@@ -82,9 +82,12 @@ class Pages extends AdminTableLayout implements HasForms, HasTable
                 TextColumn::make('title'),
                 TextColumn::make('slug')
                     ->copyable(),
-                ToggleColumn::make('is_active'),
-                ToggleColumn::make('is_header'),
-                ToggleColumn::make('is_footer'),
+                ToggleColumn::make('is_active')
+                    ->disabled(! $this->roleOrPermission(['update', 'manage'], 'page')),
+                ToggleColumn::make('is_header')
+                    ->disabled(! $this->roleOrPermission(['update', 'manage'], 'page')),
+                ToggleColumn::make('is_footer')
+                    ->disabled(! $this->roleOrPermission(['update', 'manage'], 'page')),
                 TextColumn::make('created_at')
                     ->dateTime(),
             ])

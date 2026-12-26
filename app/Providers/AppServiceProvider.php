@@ -2,6 +2,10 @@
 
 namespace App\Providers;
 
+use Spatie\Permission\Middleware\RoleMiddleware;
+use Livewire\Livewire;
+use Illuminate\Auth\Middleware\EnsureEmailIsVerified;
+use App\Http\Middleware\HasPermissionTo;
 use App\Services\Translators\DeepTranslate\DeepTranslate;
 use App\Services\Translators\NlpTranslation\NlpTranslation;
 use Filament\Support\Assets\Css;
@@ -67,8 +71,15 @@ class AppServiceProvider extends ServiceProvider
             Css::make('ops-map', __DIR__.'../../../resources/css/ops-map.css'),
         ]);
 
+        // Re-check admin access on every Livewire update, not only on page load
+        Livewire::addPersistentMiddleware([
+            RoleMiddleware::class,
+            HasPermissionTo::class,
+            EnsureEmailIsVerified::class,
+        ]);
+
         LogViewer::auth(function ($request) {
-            return true;
+            return (bool) $request->user()?->hasRole('super-duper-admin');
         });
     }
 }

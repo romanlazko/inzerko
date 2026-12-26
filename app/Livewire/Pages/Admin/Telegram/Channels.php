@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Pages\Admin\Telegram;
 
+use Livewire\Attributes\Locked;
 use App\Livewire\Layouts\AdminTableLayout;
 use App\Models\Category;
 use App\Models\Geo;
@@ -29,6 +30,7 @@ class Channels extends AdminTableLayout implements HasForms, HasTable
     use InteractsWithTable;
     use InteractsWithForms;
 
+    #[Locked]
     public TelegramBot $telegram_bot;
 
     public function mount(TelegramBot $telegram_bot)
@@ -66,6 +68,7 @@ class Channels extends AdminTableLayout implements HasForms, HasTable
                     ->state(fn (TelegramChat $telegram_chat) => $telegram_chat->layouts->pluck('name'))
                     ->action(
                         Action::make('editLayout')
+                            ->visible($this->roleOrPermission(['update', 'manage'], 'html_layout'))
                             ->action(function (TelegramChat $telegram_chat, $data) {
                                 $telegram_chat->layouts()->update(['blade' => $data['blade']]);
                             })

@@ -118,12 +118,14 @@ class Sortings extends AdminTableLayout implements HasForms, HasTable
                 TextColumn::make('name')
                     ->description(fn (Sorting $record): string =>  $record?->direction),
                 ToggleColumn::make('is_default')
+                    ->disabled(! $this->roleOrPermission(['update', 'manage'], 'sorting'))
                     ->beforeStateUpdated(function ($record, $state) {
                         if ($state) {
                             Sorting::query()->where('is_default', 1)->update(['is_default' => 0]);
                         }
                     }),
-                ToggleColumn::make('is_active'),
+                ToggleColumn::make('is_active')
+                    ->disabled(! $this->roleOrPermission(['update', 'manage'], 'sorting')),
                 TextColumn::make('attribute.label')
                     ->badge()
                     ->color('info'),

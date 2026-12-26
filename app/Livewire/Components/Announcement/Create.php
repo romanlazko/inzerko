@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Components\Announcement;
 
+use Livewire\Attributes\Locked;
 use App\AttributeType\AttributeFactory;
 use App\Livewire\Components\Forms\Fields\Wizard;
 use App\Models\Announcement;
@@ -22,7 +23,7 @@ use Filament\Forms\Get;
 use Filament\Forms\Set;
 use Livewire\Component;
 use Illuminate\Contracts\View\View;
-use Illuminate\Support\Collection;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\HtmlString;
@@ -40,7 +41,8 @@ class Create extends Component implements HasForms
         ],
     ];
 
-    public $categories;
+    #[Locked]
+    public Collection $categories;
     
     public function mount(): void
     {
@@ -118,6 +120,8 @@ class Create extends Component implements HasForms
 
     public function store(): void
     {
+        abort_if(! auth()->check() || auth()->user()->isBanned(), 403);
+
         $this->validate();
 
         $data = $this->form->getState();
@@ -137,12 +141,12 @@ class Create extends Component implements HasForms
         $this->afterCreating();
     }
 
-    public function afterCreating(): void
+    protected function afterCreating(): void
     {
         $this->redirectRoute('profile.announcement.index');
     }
 
-    public function getSections($category_id): array
+    protected function getSections($category_id): array
     {
         return AttributesByCategoryService::forCreate($this->categories->find($category_id))
             ?->sortBy('createSection.order_number')
@@ -169,7 +173,7 @@ class Create extends Component implements HasForms
             ?->toArray();
     }
 
-    public function getFields($section): Collection
+    protected function getFields($section): \Illuminate\Support\Collection
     {
         return $section
             ->sortBy('create_layout->order_number')

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Pages\Admin\Announcement;
 
+use Livewire\Attributes\Locked;
 use App\Livewire\Layouts\AdminTableLayout;
 use App\Models\Announcement;
 use Filament\Tables\Columns\TextColumn;
@@ -18,6 +19,7 @@ class Statuses extends AdminTableLayout implements HasForms, HasTable
     use InteractsWithTable;
     use InteractsWithForms;
     
+    #[Locked]
     public Announcement $announcement;
 
     public function mount($announcement_id)

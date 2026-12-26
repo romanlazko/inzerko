@@ -49,7 +49,7 @@ class ProfileService
     
             if ($avatar instanceof \Illuminate\Http\UploadedFile) {
                 return tap($user, function (User $user) use ($avatar) {
-                    $user->addMedia($avatar)->toMediaCollection('avatar');
+                    $user->addMedia($avatar)->usingFileName($avatar->hashName())->toMediaCollection('avatar');
                 });
             }
         }

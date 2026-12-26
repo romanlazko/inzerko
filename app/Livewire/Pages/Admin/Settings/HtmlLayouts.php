@@ -58,7 +58,8 @@ class HtmlLayouts extends AdminTableLayout implements HasForms, HasTable
             ->columns([
                 TextColumn::make('name')
                     ->description(fn (HtmlLayout $record): string =>  $record?->slug),
-                ToggleColumn::make('is_active'),
+                ToggleColumn::make('is_active')
+                    ->disabled(! $this->roleOrPermission(['update', 'manage'], 'html_layout')),
                 TextColumn::make('created_at')
                     ->dateTime(),
             ])
