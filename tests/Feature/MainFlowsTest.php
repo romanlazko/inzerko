@@ -101,6 +101,9 @@ class MainFlowsTest extends TestCase
 
         $thread = $seller->threads()->firstOrFail();
         Livewire::actingAs($seller)->test(OpenChat::class)
+            ->mountAction('openChat')
+            ->assertSee('Hello');
+        Livewire::actingAs($seller)->test(OpenChat::class)
             ->callTableAction('messages', $thread, ['message' => 'Hi']);
         $this->assertSame(['Hello', 'Hi'], $thread->messages()->orderBy('id')->pluck('message')->all());
     }
