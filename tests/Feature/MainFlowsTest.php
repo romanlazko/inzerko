@@ -108,6 +108,18 @@ class MainFlowsTest extends TestCase
         $this->assertSame(['Hello', 'Hi'], $thread->messages()->orderBy('id')->pluck('message')->all());
     }
 
+    public function test_search_link_made_with_another_key_opens_without_filters(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $other = new \Illuminate\Encryption\Encrypter(random_bytes(32), config('app.cipher'));
+        $link = urlencode($other->encrypt(json_encode(['search' => 'phone']), false));
+
+        $this->get(route('announcement.index', ['data' => $link]))->assertOk();
+        $this->get(route('announcement.index', ['data' => 'broken']))->assertOk();
+        $this->get(route('announcement.index', ['data' => urlencode(encrypt(json_encode(['search' => 'phone']), false))]))
+            ->assertOk()->assertSee('phone');
+    }
+
     public function test_admin_pages_open_and_updates_stop_after_the_role_is_revoked(): void
     {
         $this->seed(DatabaseSeeder::class);
